@@ -16,14 +16,28 @@ fetch('https://pokeapi.co/api/v2/pokemon/pikachu')
   .catch((error) => console.error(error.message));
 ```
 
-**Your Answer:**
+
+Bug: the first `.then()` creates `readingPromise` but never **returns** it, so the next `.then()` receives `undefined`. Fix by returning `response.json()` (or returning `readingPromise`).
+
+```js
+fetch('https://pokeapi.co/api/v2/pokemon/pikachu')
+  .then((response) => {
+    if (!response.ok) throw new Error('Fetch failed.');
+    return response.json();
+  })
+  .then((data) => {
+    console.log(data);
+  })
+  .catch((error) => console.error(error.message));
+```
 
 
 ## Question 2: Development Servers and CORS
 
 A student opens their `index.html` file directly in the browser (using the `file://` protocol). Their `<script type="module">` tag and `fetch()` call both fail. Explain why, and what they should do instead.
 
-**Your Answer:**
+
+Opening an HTML file with `file://` gives it a **null origin**, so ES modules and network requests can be blocked by browser security rules (origin policy/CORS). They should run the project through a **local development server** (e.g., Vite via `npm run dev`) so it’s served over `http://localhost` with a real origin.
 
 
 ## Question 3: The `fetch` Response Object
@@ -35,7 +49,8 @@ const response = await fetch(url);
 const data = await response.json();
 ```
 
-**Your Answer:**
+
+`fetch()` only rejects on **network-level failures** (offline, DNS, CORS failure, connection reset). HTTP errors like **404/500** still resolve with a `Response`, so `.catch()` won’t run. Checking `response.ok` lets you treat non-2xx status codes as failures *before* parsing the body, and avoids blindly calling `response.json()` on an error page/empty body.
 
 
 
@@ -59,7 +74,23 @@ const getJoke = () => {
 };
 ```
 
-**Your Answer:**
+
+```js
+const getJoke = async () => {
+  try {
+    const response = await fetch(
+      'https://v2.jokeapi.dev/joke/Programming?type=twopart'
+    );
+
+    if (!response.ok) throw new Error(`Fetch failed. ${response.status}`);
+
+    const data = await response.json();
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
+};
+```
 
 
 
@@ -76,7 +107,16 @@ form.addEventListener('submit', (event) => {
 
 What is wrong? What happens when they click submit, and how do they fix it?
 
-**Your Answer:**
+
+They forgot `event.preventDefault()`. On submit, the browser performs the form’s default action (page reload/navigation), so the DOM update happens and is immediately wiped out. Fix:
+
+```js
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const name = form.elements.name.value;
+  document.querySelector('#output').textContent = name;
+});
+```
 
 
 
@@ -95,5 +135,8 @@ The steps below describe how to build a form that fetches Pokemon data from `htt
 - I. Reset the form with `form.reset()`
 - J. Create the HTML form with a name input and output elements for displaying results
 
-**Your Answer:**
+
+**Correct order:** J → E → B → G → H → C → A → D → I → F
+
+(You build the form, listen for submit, prevent reload, read input, fetch, validate `ok`, parse JSON, update UI, reset form; if anything fails, catch and display an error.)
 
