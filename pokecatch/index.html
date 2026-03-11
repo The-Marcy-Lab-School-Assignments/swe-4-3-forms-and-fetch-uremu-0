@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pokecatch</title>
+</head>
+
+<body>
+  <h1>pokecatch</h1>
+
+  <!-- Part 2: Capture Form (Formspree) -->
+  <section>
+    <h2>Capture a Pokémon</h2>
+    <form id="capture-form">
+      <div>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" required />
+      </div>
+
+      <div>
+        <label for="types">Types</label>
+        <input id="types" name="types" type="text" required />
+      </div>
+
+      <div>
+        <label for="isFavorite">Favorite?</label>
+        <input id="isFavorite" name="isFavorite" type="checkbox" />
+      </div>
+
+      <button type="submit">Capture</button>
+    </form>
+  </section>
+
+  <!-- Status messages (Part 1 + Part 2) -->
+  <p id="error" role="alert" aria-live="polite"></p>
+  <p id="success" aria-live="polite"></p>
+
+  <!-- Part 1: Discover Pokémon -->
+  <section>
+    <button id="discover-button" type="button">Discover a random Pokémon</button>
+    <h2>Discovered Pokémon</h2>
+    <ul id="discovered-list"></ul>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
